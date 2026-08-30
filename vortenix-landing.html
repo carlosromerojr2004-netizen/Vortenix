@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vortenix — Infraestructura tecnológica y seguridad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e13;
+    --panel:#111820;
+    --panel-2:#141c26;
+    --border:#232d3a;
+    --border-soft:#1a222d;
+    --text:#e3eaf1;
+    --muted:#7c8ca0;
+    --muted-2:#5a6879;
+    --cyan:#3fd8c2;
+    --cyan-dim:#2a9c8c;
+    --amber:#f2a93b;
+    --rec:#ef4444;
+    --radius:2px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--cyan); color:#0a0e13; }
+  a{color:inherit; text-decoration:none;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  @media (max-width:640px){ .wrap{padding:0 20px;} }
+
+  /* ---------- background scanline texture ---------- */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:repeating-linear-gradient(
+      to bottom, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px,
+      transparent 1px, transparent 3px
+    );
+    pointer-events:none;
+    z-index:999;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,14,19,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:19px; letter-spacing:0.02em;
+  }
+  .logo .node{
+    width:20px; height:20px;
+  }
+  .nav-links{ display:flex; align-items:center; gap:36px; }
+  .nav-links a{
+    font-size:13.5px; color:var(--muted); font-weight:500;
+    transition:color .15s ease;
+  }
+  .nav-links a:hover{ color:var(--text); }
+  .status-pill{
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; color:var(--cyan);
+    letter-spacing:0.04em;
+    border:1px solid rgba(63,216,194,0.25);
+    padding:6px 12px;
+    border-radius:20px;
+    background:rgba(63,216,194,0.05);
+  }
+  .status-pill .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; } 50%{ opacity:0.35; }
+  }
+  .navlinks-mobile{ display:none; }
+  @media (max-width:820px){
+    .nav-links{ display:none; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:88px 0 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:56px;
+    align-items:center;
+  }
+  @media (max-width:900px){
+    .hero-grid{ grid-template-columns:1fr; gap:40px; }
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; color:var(--muted-2);
+    letter-spacing:0.12em; text-transform:uppercase;
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow .rec{
+    color:var(--rec); font-weight:600;
+  }
+  .eyebrow .bar{ width:20px; height:1px; background:var(--border); }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(34px, 5vw, 54px);
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    margin-bottom:22px;
+  }
+  h1 .accent{ color:var(--cyan); }
+  .hero p.lead{
+    font-size:16.5px; color:var(--muted); max-width:480px;
+    margin-bottom:32px;
+  }
+  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:40px; }
+  .btn{
+    font-family:'Inter', sans-serif;
+    font-size:14px; font-weight:600;
+    padding:13px 24px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); }
+  .btn-primary{
+    background:var(--cyan); color:#06110f; border:1px solid var(--cyan);
+  }
+  .btn-primary:hover{ background:#59e2cd; }
+  .btn-ghost{
+    background:transparent; color:var(--text); border:1px solid var(--border);
+  }
+  .btn-ghost:hover{ border-color:var(--muted); }
+
+  .stat-strip{
+    display:flex; gap:0; border-top:1px solid var(--border-soft);
+    padding-top:22px; flex-wrap:wrap;
+  }
+  .stat{ padding-right:28px; margin-right:28px; border-right:1px solid var(--border-soft); }
+  .stat:last-child{ border-right:none; }
+  .stat .num{ font-family:'JetBrains Mono', monospace; font-size:20px; color:var(--cyan); font-weight:600; }
+  .stat .lbl{ font-size:11.5px; color:var(--muted-2); margin-top:2px; }
+
+  /* ---------- monitoring grid signature ---------- */
+  .monitor{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:4px;
+    overflow:hidden;
+    position:relative;
+  }
+  .monitor-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px;
+    border-bottom:1px solid var(--border-soft);
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px; color:var(--muted-2);
+  }
+  .monitor-bar .rec-tag{ display:flex; align-items:center; gap:6px; color:var(--rec); }
+  .rec-tag .dot{ width:6px; height:6px; border-radius:50%; background:var(--rec); animation:pulse 1.4s infinite; }
+  .feed-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:1px;
+    background:var(--border-soft);
+  }
+  .feed{
+    background:var(--panel-2);
+    aspect-ratio:4/3;
+    position:relative;
+    padding:10px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .feed svg{ width:34px; height:34px; color:var(--cyan); opacity:0.85; }
+  .feed .feed-label{ font-family:'JetBrains Mono', monospace; font-size:9.5px; color:var(--muted-2); letter-spacing:0.04em; }
+  .feed .feed-id{ font-family:'JetBrains Mono', monospace; font-size:9px; color:var(--muted-2); position:absolute; top:10px; right:10px; }
+  .feed::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent 92%, rgba(63,216,194,0.06) 100%);
+    animation:scan 5s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes scan{
+    0%{ box-shadow: inset 0 0 0 rgba(0,0,0,0); }
+    100%{ box-shadow: inset 0 -140px 0 rgba(0,0,0,0); }
+  }
+
+  /* ---------- section shared ---------- */
+  section{ padding:80px 0; border-top:1px solid var(--border-soft); }
+  .section-head{ margin-bottom:44px; max-width:640px; }
+  .kicker{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--cyan);
+    letter-spacing:0.1em; text-transform:uppercase; margin-bottom:12px;
+  }
+  h2{
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:clamp(26px, 3.4vw, 36px); letter-spacing:-0.01em; margin-bottom:12px;
+  }
+  .section-head p{ color:var(--muted); font-size:15px; }
+
+  /* ---------- services ---------- */
+  .services-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1px;
+    background:var(--border-soft);
+    border:1px solid var(--border-soft);
+  }
+  @media (max-width:820px){ .services-grid{ grid-template-columns:1fr; } }
+  .service-card{
+    background:var(--panel);
+    padding:30px 26px;
+    transition:background .2s ease;
+  }
+  .service-card:hover{ background:var(--panel-2); }
+  .service-card .icon-wrap{
+    width:44px; height:44px;
+    border:1px solid var(--border);
+    border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:20px;
+    color:var(--cyan);
+  }
+  .service-card .icon-wrap svg{ width:22px; height:22px; }
+  .service-card h3{
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:17px; margin-bottom:10px;
+  }
+  .service-card p{ font-size:13.8px; color:var(--muted); margin-bottom:18px; }
+  .spec-list{ list-style:none; }
+  .spec-list li{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--muted-2);
+    display:flex; align-items:center; gap:8px; padding:5px 0;
+    border-top:1px solid var(--border-soft);
+  }
+  .spec-list li:first-child{ border-top:none; }
+  .spec-list li::before{ content:"›"; color:var(--cyan); }
+
+  /* ---------- viability stats ---------- */
+  .viability{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:1px;
+    background:var(--border-soft); border:1px solid var(--border-soft);
+  }
+  @media (max-width:820px){ .viability{ grid-template-columns:repeat(2,1fr); } }
+  .vcell{
+    background:var(--panel); padding:28px 22px;
+  }
+  .vcell .num{ font-family:'JetBrains Mono', monospace; font-size:28px; color:var(--cyan); font-weight:600; }
+  .vcell .lbl{ font-size:12.5px; color:var(--muted); margin-top:6px; }
+
+  /* ---------- team ---------- */
+  .team-grid{
+    display:grid; grid-template-columns:repeat(5, 1fr); gap:14px;
+  }
+  @media (max-width:900px){ .team-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:480px){ .team-grid{ grid-template-columns:1fr; } }
+  .team-card{
+    background:var(--panel); border:1px solid var(--border-soft);
+    padding:20px 18px; border-radius:4px;
+  }
+  .team-card .role{
+    font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--cyan);
+    letter-spacing:0.06em; text-transform:uppercase; margin-bottom:10px;
+  }
+  .team-card .name{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:14.5px; }
+  .team-card .id{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--muted-2); margin-top:4px; }
+
+  /* ---------- assets table ---------- */
+  .assets-table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  .assets-table th{
+    text-align:left; font-family:'JetBrains Mono', monospace; font-size:10.5px;
+    color:var(--muted-2); text-transform:uppercase; letter-spacing:0.06em;
+    padding:12px 16px; border-bottom:1px solid var(--border);
+  }
+  .assets-table td{
+    padding:16px; border-bottom:1px solid var(--border-soft);
+    color:var(--muted); vertical-align:top;
+  }
+  .assets-table td.cat{ color:var(--text); font-weight:500; }
+  .assets-table td.val{ font-family:'JetBrains Mono', monospace; color:var(--cyan); text-align:right; white-space:nowrap; }
+  .assets-table tr.total td{ color:var(--text); font-weight:600; border-bottom:none; padding-top:18px; }
+  .assets-table tr.total td.val{ font-size:16px; }
+  .table-wrap{ background:var(--panel); border:1px solid var(--border-soft); border-radius:4px; padding:6px 8px; overflow-x:auto; }
+
+  /* ---------- pitch / cta ---------- */
+  .pitch{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:48px;
+    display:grid; grid-template-columns:1.2fr 1fr; gap:44px;
+    align-items:center;
+  }
+  @media (max-width:820px){ .pitch{ grid-template-columns:1fr; padding:32px 26px; } }
+  .pitch h2{ margin-bottom:14px; }
+  .pitch p{ color:var(--muted); font-size:14.5px; margin-bottom:26px; }
+  .ask-box{
+    background:var(--panel-2); border:1px solid var(--border-soft); border-radius:4px; padding:26px;
+  }
+  .ask-row{ display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid var(--border-soft); }
+  .ask-row:first-child{ border-top:none; padding-top:0; }
+  .ask-row .l{ font-size:12.5px; color:var(--muted-2); font-family:'JetBrains Mono', monospace; }
+  .ask-row .v{ font-family:'JetBrains Mono', monospace; font-size:14px; color:var(--text); font-weight:600; }
+
+  footer{
+    border-top:1px solid var(--border-soft);
+    padding:36px 0;
+  }
+  .foot-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+  }
+  .foot-row .logo{ font-size:15px; }
+  footer .fine{ font-size:12px; color:var(--muted-2); font-family:'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="logo">
+        <svg class="node" viewBox="0 0 24 24" fill="none" stroke="#3fd8c2" stroke-width="1.6"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M12 7.4 L6.2 16 M12 7.4 L17.8 16 M7.4 18 L16.6 18"/></svg>
+        VORTENIX
+      </div>
+      <div class="nav-links">
+        <a href="#servicios">Servicios</a>
+        <a href="#viabilidad">Viabilidad</a>
+        <a href="#equipo">Equipo</a>
+        <a href="#activos">Activos</a>
+        <a href="#propuesta">Propuesta</a>
+      </div>
+      <div class="status-pill"><span class="dot"></span>SISTEMA ACTIVO</div>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="border-top:none;">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1>Infraestructura tecnológica que <span class="accent">nunca deja de vigilar</span>.</h1>
+        <p class="lead">Vortenix, S.A. de C.V. diseña, instala y monitorea la infraestructura crítica de empresas salvadoreñas: videovigilancia con inteligencia artificial, redes estructuradas y servidores, en una sola operación.</p>
+        <div class="cta-row">
+          <a href="#propuesta" class="btn btn-primary">Ver propuesta de inversión</a>
+          <a href="#servicios" class="btn btn-ghost">Explorar servicios</a>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><div class="num">5</div><div class="lbl">Socios fundadores</div></div>
+          <div class="stat"><div class="num">$2,000</div><div class="lbl">Capital social inicial</div></div>
+          <div class="stat"><div class="num">$7,300</div><div class="lbl">Valor de activos</div></div>
+          <div class="stat"><div class="num">S.A. de C.V.</div><div class="lbl">Tipo de sociedad</div></div>
+        </div>
+      </div>
+
+      <div class="monitor">
+        <div class="monitor-bar">
+          <span>VTX-CTRL // SALA DE MONITOREO</span>
+          <span class="rec-tag"><span class="dot"></span>REC</span>
+        </div>
+        <div class="feed-grid">
+          <div class="feed">
+            <span class="feed-id">CAM-01</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h13l3-3v3h2v10h-2v3l-3-3H3z"/><circle cx="10" cy="12" r="2.6"/></svg>
+            <span class="feed-label">VIDEOVIGILANCIA IA</span>
+          </div>
+          <div class="feed">
+            <span class="feed-id">NET-02</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6.2 5M12 12l6.2 5"/></svg>
+            <span class="feed-label">REDES ESTRUCTURADAS</span>
+          </div>
+          <div class="feed">
+            <span class="feed-id">SRV-03</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="3" width="16" height="6" rx="0.6"/><rect x="4" y="10" width="16" height="6" rx="0.6"/><rect x="4" y="17" width="16" height="4" rx="0.6"/><circle cx="7.4" cy="6" r="0.7" fill="currentColor" stroke="none"/><circle cx="7.4" cy="13" r="0.7" fill="currentColor" stroke="none"/></svg>
+            <span class="feed-label">GESTIÓN DE SERVIDORES</span>
+          </div>
+          <div class="feed">
+            <span class="feed-id">OPS-04</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="4.2"/></svg>
+            <span class="feed-label">SOPORTE 24/7</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="servicios">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Giro comercial</div>
+      <h2>Tres líneas, una sola infraestructura</h2>
+      <p>El objeto social de Vortenix cubre de extremo a extremo la seguridad física y digital de una empresa: lo que se ve, lo que la conecta y lo que la sostiene.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h13l3-3v3h2v10h-2v3l-3-3H3z"/><circle cx="10" cy="12" r="2.6"/></svg></div>
+        <h3>Videovigilancia inteligente</h3>
+        <p>Instalación, mantenimiento y monitoreo de cámaras con IA para reconocimiento analítico y reportes de movimiento automatizados.</p>
+        <ul class="spec-list">
+          <li>Cámaras IP + NVR</li>
+          <li>Analítica de video con IA</li>
+          <li>Reportes automatizados</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6.2 5M12 12l6.2 5"/></svg></div>
+        <h3>Infraestructura de redes</h3>
+        <p>Diseño e instalación de cableado estructurado, con enrutamiento avanzado y protocolos como OSPF para alta disponibilidad.</p>
+        <ul class="spec-list">
+          <li>Cableado estructurado</li>
+          <li>Enrutamiento OSPF</li>
+          <li>Switches PoE administrables</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="16" height="6" rx="0.6"/><rect x="4" y="10" width="16" height="6" rx="0.6"/><rect x="4" y="17" width="16" height="4" rx="0.6"/></svg></div>
+        <h3>Gestión de servidores</h3>
+        <p>Implementación de servidores locales y online, virtualización y administración de sistemas operativos empresariales.</p>
+        <ul class="spec-list">
+          <li>Windows Server / Linux</li>
+          <li>Virtualización</li>
+          <li>Pasarelas de red seguras</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="viabilidad">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Por qué Vortenix funciona</div>
+      <h2>Viabilidad comercial, técnica y de gestión</h2>
+      <p>Las empresas salvadoreñas necesitan modernizar su infraestructura y reforzar su seguridad física — la IA aplicada a videovigilancia es hoy una ventaja frente al CCTV tradicional.</p>
+    </div>
+    <div class="viability">
+      <div class="vcell"><div class="num">20%</div><div class="lbl">Participación por socio, distribución equitativa</div></div>
+      <div class="vcell"><div class="num">$400</div><div class="lbl">Aporte individual por accionista</div></div>
+      <div class="vcell"><div class="num">100%</div><div class="lbl">Responsabilidad limitada al aporte</div></div>
+      <div class="vcell"><div class="num">SV</div><div class="lbl">Mercado meta: empresas en El Salvador</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="equipo">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Junta directiva</div>
+      <h2>Cinco socios, un solo sistema</h2>
+      <p>La administración recae en una Junta Directiva electa por la Junta General de Accionistas, con responsabilidades distribuidas.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="role">Presidente / Rep. legal</div>
+        <div class="name">Eduardo A. Fuentes Melara</div>
+        <div class="id">SMSS093423</div>
+      </div>
+      <div class="team-card">
+        <div class="role">Vicepresidente</div>
+        <div class="name">Carlos A. Romero Espinal</div>
+        <div class="id">SMSS074823</div>
+      </div>
+      <div class="team-card">
+        <div class="role">Secretaria</div>
+        <div class="name">Fabiola A. Benitez Osorto</div>
+        <div class="id">SMSS111223</div>
+      </div>
+      <div class="team-card">
+        <div class="role">Vocal</div>
+        <div class="name">Roger J. Hurtado Rivera</div>
+        <div class="id">SMSS098123</div>
+      </div>
+      <div class="team-card">
+        <div class="role">Vocal</div>
+        <div class="name">Jorge A. Salgado Amaya</div>
+        <div class="id">SMSS098223</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="activos">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Valoración</div>
+      <h2>Activos para operar desde el día uno</h2>
+      <p>El capital inicial se traduce en equipo y herramienta real para levantar los tres servicios desde el arranque.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="assets-table">
+        <thead>
+          <tr><th>Categoría</th><th>Descripción</th><th style="text-align:right;">Valor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cat">Infraestructura y local</td><td>Arrendamiento de espacio técnico y bodega + depósito de garantía</td><td class="val">$600</td></tr>
+          <tr><td class="cat">Equipos de cómputo</td><td>3 laptops de alta gama para configuración en sitio y monitoreo remoto</td><td class="val">$2,400</td></tr>
+          <tr><td class="cat">Herramientas e instalación</td><td>Certificadores de red, crimpeadoras, testers y equipo de protección</td><td class="val">$1,200</td></tr>
+          <tr><td class="cat">Mobiliario</td><td>Escritorios, sillas, racks de piso/pared y mesas de ensamblaje</td><td class="val">$700</td></tr>
+          <tr><td class="cat">Equipos de seguridad y red</td><td>Cámaras IP demo, NVRs, switches PoE administrables y routers</td><td class="val">$1,500</td></tr>
+          <tr><td class="cat">Software y licencias</td><td>Windows Server, analítica de video con IA, monitoreo de red</td><td class="val">$900</td></tr>
+          <tr class="total"><td colspan="2">Valor total de activos</td><td class="val">$7,300</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="propuesta">
+  <div class="wrap">
+    <div class="pitch">
+      <div>
+        <div class="kicker">Propuesta a inversionistas</div>
+        <h2>Vortenix ya tiene sistema, equipo y mercado. Falta capital de arranque.</h2>
+        <p>Constituida como S.A. de C.V. por su flexibilidad de capital y responsabilidad limitada, Vortenix financia su operación con capital propio, líneas de crédito con proveedores tecnológicos y reinversión de utilidades en herramientas y licencias.</p>
+        <div class="cta-row">
+          <a href="#" class="btn btn-primary">Agendar defensa</a>
+          <a href="#" class="btn btn-ghost">Descargar perfil técnico</a>
+        </div>
+      </div>
+      <div class="ask-box">
+        <div class="ask-row"><span class="l">TIPO DE SOCIEDAD</span><span class="v">S.A. de C.V.</span></div>
+        <div class="ask-row"><span class="l">CAPITAL SOCIAL</span><span class="v">$2,000.00</span></div>
+        <div class="ask-row"><span class="l">VALOR DE ACTIVOS</span><span class="v">$7,300.00</span></div>
+        <div class="ask-row"><span class="l">TÍTULOS VALORES</span><span class="v">Pagaré / Cheque / Letra de cambio</span></div>
+        <div class="ask-row"><span class="l">MERCADO META</span><span class="v">Empresas — El Salvador</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div class="logo">
+        <svg class="node" viewBox="0 0 24 24" fill="none" stroke="#3fd8c2" stroke-width="1.6" width="18" height="18"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M12 7.4 L6.2 16 M12 7.4 L17.8 16 M7.4 18 L16.6 18"/></svg>
+        VORTENIX
+      </div>
+      <div class="fine">VORTENIX, S.A. DE C.V. — PERFIL TÉCNICO · UNIVERSIDAD GERARDO BARRIOS · DEE 2026</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
